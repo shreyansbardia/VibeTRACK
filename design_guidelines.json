@@ -1,0 +1,109 @@
+{
+  "project_name": "VibeTrack - Vibrant Activity Tracker",
+  "design_philosophy": {
+    "theme_mode": "light_default_with_dark_toggle",
+    "emotional_tone": "Energetic, Playful, Motivational, Social",
+    "core_archetype": "Vibrant Play (Archetype 6) mixed with Electric & Neon (Archetype 7)",
+    "key_principles": [
+      "Movement is Life: UI should never feel static. Use micro-interactions everywhere.",
+      "Color is Motivation: Use color to signal progress and success. Grey is for inactivity only.",
+      "Social Frictionless: Challenge and sharing should be one tap away.",
+      "Pop over Flat: Use subtle 3D cues (shadows, layers) to make elements feel tactile and tappable."
+    ]
+  },
+  "typography": {
+    "font_family_heading": "Outfit, sans-serif",
+    "font_family_body": "Plus Jakarta Sans, sans-serif",
+    "scale": {
+      "h1": "text-4xl md:text-5xl font-bold tracking-tight",
+      "h2": "text-3xl font-bold tracking-tight",
+      "h3": "text-2xl font-semibold",
+      "body_lg": "text-lg font-medium leading-relaxed",
+      "body_base": "text-base font-normal leading-relaxed",
+      "caption": "text-sm font-medium text-muted-foreground uppercase tracking-wide"
+    },
+    "instructions": "Use 'Outfit' for all headings to give a geometric, energetic feel. Use 'Plus Jakarta Sans' for legibility in lists and data. Avoid 'Inter'."
+  },
+  "colors": {
+    "palette": {
+      "background": "#F8FAFC",
+      "foreground": "#0F172A",
+      "primary": "#6366F1",
+      "primary_foreground": "#FFFFFF",
+      "secondary": "#EC4899",
+      "accent": "#F59E0B",
+      "success": "#10B981",
+      "card": "#FFFFFF",
+      "border": "#E2E8F0"
+    },
+    "gradients": {
+      "brand_main": "bg-gradient-to-r from-indigo-500 to-pink-500",
+      "success_glow": "bg-gradient-to-tr from-emerald-400 to-cyan-400",
+      "warm_glow": "bg-gradient-to-br from-orange-400 to-rose-400"
+    },
+    "usage_rules": "Use white backgrounds for cards with soft shadows. Use Gradients for primary buttons, active states, and progress bars. Text should be Slate-900, not pure black."
+  },
+  "layout_and_grid": {
+    "strategy": "Mobile-First Bento Grid",
+    "dashboard_grid": "grid grid-cols-1 md:grid-cols-3 gap-6 p-4 md:p-8",
+    "card_style": "bg-white rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow duration-300",
+    "spacing": "Generous. Use p-6 or p-8 inside cards. Gap-6 between grid items."
+  },
+  "components": {
+    "buttons": {
+      "primary": "rounded-full bg-gradient-to-r from-indigo-600 to-pink-600 text-white shadow-lg shadow-indigo-200 hover:shadow-xl hover:scale-105 transition-all duration-200 font-bold",
+      "secondary": "rounded-full bg-white text-slate-700 border-2 border-slate-100 hover:border-slate-300 font-bold"
+    },
+    "cards": {
+      "default": "rounded-3xl bg-white border border-slate-100 shadow-sm overflow-hidden",
+      "active": "rounded-3xl bg-white border-2 border-indigo-500 shadow-lg shadow-indigo-100"
+    },
+    "inputs": {
+      "style": "rounded-2xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-all"
+    }
+  },
+  "visual_enhancers": {
+    "shadows": "shadow-[0_8px_30px_rgb(0,0,0,0.04)]",
+    "glassmorphism": "backdrop-blur-xl bg-white/70 border border-white/20",
+    "decorations": [
+      "Confetti on task completion (use react-confetti or canvas-confetti)",
+      "Floating shapes in background (SVG blobs)",
+      "Gradient borders for 'Challenge' cards"
+    ]
+  },
+  "motion_and_animation": {
+    "libraries": ["framer-motion", "react-confetti"],
+    "standard_transitions": "transition-all duration-300 ease-out",
+    "page_transition": "initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}",
+    "interactions": [
+      "Hover: Scale up 1.02x",
+      "Tap: Scale down 0.98x",
+      "Success: Bounce animation"
+    ]
+  },
+  "assets": {
+    "image_urls": {
+      "hero_running": "https://images.unsplash.com/photo-1768734291731-8621376fee6e?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "yoga_peace": "https://images.pexels.com/photos/5928333/pexels-photo-5928333.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "friends_highfive": "https://images.unsplash.com/photo-1770270402445-b72169c6e48a?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "healthy_food": "https://images.unsplash.com/photo-1562629578-da26f0c738ae?crop=entropy&cs=srgb&fm=jpg&q=85"
+    },
+    "icons": "Use 'lucide-react' with energetic colors. Example: Activity=Orange, Friends=Pink, Trophies=Yellow."
+  },
+  "instructions_to_main_agent": [
+    "1. Setup: Install 'framer-motion', 'react-confetti', 'recharts', 'lucide-react', 'clsx', 'tailwind-merge'.",
+    "2. Fonts: Import 'Outfit' and 'Plus Jakarta Sans' from Google Fonts in index.css.",
+    "3. Theme: Implement the 'colors' object in tailwind.config.js extending the theme.",
+    "4. Auth: Create a split-screen layout for Login. Left side: 'hero_running' image with a quote. Right side: Login form.",
+    "5. Dashboard: Use a Bento Grid. Top-left: Daily Progress Ring. Top-right: Current Streak (Fire icon). Bottom: List of today's activities.",
+    "6. Confetti: Trigger confetti when all daily tasks are completed.",
+    "7. Challenges: Use the 'friends_highfive' image for the Challenges header. Display a leaderboard with 'Gold', 'Silver', 'Bronze' highlighting."
+  ],
+  "UNIVERSAL_GUIDELINES": [
+    "Do not use generic gray backgrounds. Tint them blue or warm.",
+    "Ensure 60px+ clickable areas for mobile touch targets.",
+    "Use 'sonner' for toast notifications (success/error feedback).",
+    "Every page transition must be animated.",
+    "Don't use pure black (#000000). Use #0F172A or similar."
+  ]
+}
