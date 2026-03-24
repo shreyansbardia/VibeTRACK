@@ -8,6 +8,7 @@ import ActivitiesPage from "@/pages/ActivitiesPage";
 import ChallengesPage from "@/pages/ChallengesPage";
 import FriendsPage from "@/pages/FriendsPage";
 import AnalyticsPage from "@/pages/AnalyticsPage";
+import InstallPrompt from "@/components/InstallPrompt";
 import { useState, useEffect } from "react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -39,6 +40,7 @@ function App() {
       <BrowserRouter>
         <AppRouter />
         <Toaster position="top-center" richColors />
+        <InstallPrompt />
       </BrowserRouter>
     </div>
   );
