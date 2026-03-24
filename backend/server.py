@@ -290,8 +290,12 @@ async def toggle_log(request: Request, session_token: Optional[str] = Cookie(Non
         
         await db.daily_logs.insert_one(new_log)
         
-        new_log["completed_at"] = new_log["completed_at"].isoformat()
-        return new_log
+        # Fetch the created log without _id to avoid ObjectId serialization issues
+        created_log = await db.daily_logs.find_one({"log_id": log_id}, {"_id": 0})
+        if isinstance(created_log["completed_at"], datetime):
+            created_log["completed_at"] = created_log["completed_at"].isoformat()
+        
+        return created_log
 
 @api_router.get("/stats/overview")
 async def get_stats_overview(request: Request, session_token: Optional[str] = Cookie(None)):
