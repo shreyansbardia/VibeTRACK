@@ -80,7 +80,25 @@ export default function ChallengesPage() {
     }
 
     try {
-      await axios.post(`${API}/challenges`, newChallenge, { withCredentials: true });
+      // Convert selected activity IDs to initial_activities format for new API
+      const selectedActivitiesData = activities
+        .filter(a => newChallenge.activity_ids.includes(a.activity_id))
+        .map(a => ({
+          name: a.name,
+          color: a.color,
+          icon: a.icon || 'target'
+        }));
+
+      const challengeData = {
+        name: newChallenge.name,
+        description: newChallenge.description,
+        start_date: newChallenge.start_date,
+        end_date: newChallenge.end_date,
+        is_public: false,
+        initial_activities: selectedActivitiesData
+      };
+
+      await axios.post(`${API}/challenges`, challengeData, { withCredentials: true });
       toast.success('Challenge created! 🏆');
       setDialogOpen(false);
       setNewChallenge({
@@ -93,6 +111,7 @@ export default function ChallengesPage() {
       });
       fetchData();
     } catch (error) {
+      console.error('Challenge creation error:', error);
       toast.error('Failed to create challenge');
     }
   };
@@ -357,7 +376,7 @@ export default function ChallengesPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Users className="w-4 h-4" />
-                      <span>{challenge.participant_user_ids.length} participant{challenge.participant_user_ids.length !== 1 ? 's' : ''}</span>
+                      <span>{challenge.participant_count || 0} participant{(challenge.participant_count || 0) !== 1 ? 's' : ''}</span>
                     </div>
                   </div>
                   <Button
@@ -413,7 +432,9 @@ export default function ChallengesPage() {
                     </div>
                     <div className="flex-grow">
                       <h4 className="font-bold text-slate-900">{entry.name}</h4>
-                      <p className="text-sm text-slate-600">{entry.completed_count} activities completed</p>
+                      <p className="text-sm text-slate-600">
+                        {entry.completed_count} completed • {entry.completion_percentage}% done
+                      </p>
                     </div>
                   </motion.div>
                 ))}
