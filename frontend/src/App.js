@@ -7,6 +7,7 @@ import Dashboard from "@/pages/Dashboard";
 import ActivitiesPage from "@/pages/ActivitiesPage";
 import ChallengesPage from "@/pages/ChallengesPage";
 import FriendsPage from "@/pages/FriendsPage";
+import AnalyticsPage from "@/pages/AnalyticsPage";
 import { useState, useEffect } from "react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -26,6 +27,7 @@ function AppRouter() {
       <Route path="/activities" element={<ActivitiesPage />} />
       <Route path="/challenges" element={<ChallengesPage />} />
       <Route path="/friends" element={<FriendsPage />} />
+      <Route path="/analytics" element={<AnalyticsPage />} />
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );

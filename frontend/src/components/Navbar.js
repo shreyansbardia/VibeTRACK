@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Target, Users, Trophy, Home, LogOut, Menu, X } from "lucide-react";
+import { Target, Users, Trophy, Home, LogOut, Menu, X, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { API } from "@/App";
@@ -25,6 +25,7 @@ export default function Navbar({ user }) {
   const navItems = [
     { name: 'Dashboard', path: '/dashboard', icon: Home },
     { name: 'Activities', path: '/activities', icon: Target },
+    { name: 'Analytics', path: '/analytics', icon: TrendingUp },
     { name: 'Challenges', path: '/challenges', icon: Trophy },
     { name: 'Friends', path: '/friends', icon: Users },
   ];

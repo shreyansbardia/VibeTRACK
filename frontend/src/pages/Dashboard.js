@@ -1,14 +1,17 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Target, TrendingUp, Flame, Plus, CheckCircle2, Circle, Menu, X } from "lucide-react";
+import { Target, TrendingUp, Flame, Plus, CheckCircle2, Circle, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Bell, BellOff } from "lucide-react";
 import { API } from "@/App";
 import axios from "axios";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import confetti from "canvas-confetti";
 import Navbar from "@/components/Navbar";
+import notificationService from "@/services/notificationService";
+import { format } from "date-fns";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -19,8 +22,12 @@ export default function Dashboard() {
   const [todayLogs, setTodayLogs] = useState([]);
   const [stats, setStats] = useState(null);
   const [confettiShown, setConfettiShown] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [notificationsEnabled, setNotificationsEnabled] = useState(false);
 
   const today = new Date().toISOString().split('T')[0];
+  const viewingDate = selectedDate.toISOString().split('T')[0];
+  const isToday = viewingDate === today;
 
   useEffect(() => {
     if (user) {
@@ -43,11 +50,20 @@ export default function Dashboard() {
     checkAuth();
   }, [user, navigate]);
 
+  useEffect(() => {
+    fetchData();
+  }, [selectedDate]);
+
+  useEffect(() => {
+    const hasPermission = notificationService.checkPermission();
+    setNotificationsEnabled(hasPermission);
+  }, []);
+
   const fetchData = async () => {
     try {
       const [activitiesRes, logsRes, statsRes] = await Promise.all([
         axios.get(`${API}/activities`, { withCredentials: true }),
-        axios.get(`${API}/logs/${today}`, { withCredentials: true }),
+        axios.get(`${API}/logs/${viewingDate}`, { withCredentials: true }),
         axios.get(`${API}/stats/overview`, { withCredentials: true })
       ]);
 
@@ -59,13 +75,36 @@ export default function Dashboard() {
     }
   };
 
+  const toggleNotifications = async () => {
+    if (!notificationsEnabled) {
+      const granted = await notificationService.requestPermission();
+      if (granted) {
+        setNotificationsEnabled(true);
+        notificationService.scheduleDailyReminder(9, 0);
+        toast.success('Notifications enabled! Daily reminders set for 9:00 AM');
+      } else {
+        toast.error('Notification permission denied');
+      }
+    } else {
+      setNotificationsEnabled(false);
+      toast.success('Notifications disabled');
+    }
+  };
+
   const toggleActivity = async (activityId) => {
+    if (!isToday) {
+      toast.error('You can only update activities for today');
+      return;
+    }
+
     try {
       const response = await axios.post(
         `${API}/logs/toggle`,
         { activity_id: activityId, date: today },
         { withCredentials: true }
       );
+
+      const activity = activities.find(a => a.activity_id === activityId);
 
       setTodayLogs(prev => {
         const exists = prev.find(log => log.activity_id === activityId);
@@ -79,8 +118,15 @@ export default function Dashboard() {
 
       await fetchData();
 
-      const updatedCompleted = todayLogs.filter(log => log.completed).length + (response.data.completed ? 1 : 0);
-      if (updatedCompleted === activities.length && activities.length > 0 && !confettiShown) {
+      // Notify on activity completion
+      if (response.data.completed && notificationsEnabled) {
+        notificationService.notifyActivityComplete(activity?.name || 'Activity');
+      }
+
+      const completedCount = todayLogs.filter(log => log.completed).length + (response.data.completed ? 1 : 0);
+      
+      // Check if all activities completed
+      if (completedCount === activities.length && activities.length > 0 && !confettiShown) {
         confetti({
           particleCount: 100,
           spread: 70,
@@ -88,9 +134,36 @@ export default function Dashboard() {
         });
         setConfettiShown(true);
         toast.success('Amazing! All activities completed today! 🎉');
+        
+        if (notificationsEnabled) {
+          notificationService.notifyAllComplete();
+        }
+      }
+
+      // Check for streak milestones
+      if (stats?.current_streak && [3, 7, 14, 30, 60, 100].includes(stats.current_streak) && notificationsEnabled) {
+        notificationService.notifyStreak(stats.current_streak);
       }
     } catch (error) {
       toast.error('Failed to update activity');
+    }
+  };
+
+  const goToToday = () => {
+    setSelectedDate(new Date());
+  };
+
+  const goToPreviousDay = () => {
+    const newDate = new Date(selectedDate);
+    newDate.setDate(newDate.getDate() - 1);
+    setSelectedDate(newDate);
+  };
+
+  const goToNextDay = () => {
+    const newDate = new Date(selectedDate);
+    newDate.setDate(newDate.getDate() + 1);
+    if (newDate <= new Date()) {
+      setSelectedDate(newDate);
     }
   };
 
@@ -117,10 +190,25 @@ export default function Dashboard() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-8"
         >
-          <h1 className="text-4xl md:text-5xl font-bold font-outfit text-slate-900 mb-2">
-            Welcome back, {user?.name?.split(' ')[0]}! 👋
-          </h1>
-          <p className="text-lg text-slate-600">Let's make today count</p>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h1 className="text-4xl md:text-5xl font-bold font-outfit text-slate-900 mb-2">
+                Welcome back, {user?.name?.split(' ')[0]}! 👋
+              </h1>
+              <p className="text-lg text-slate-600">Let's make today count</p>
+            </div>
+            <div className="flex items-center gap-3">
+              <Button
+                data-testid="notification-toggle"
+                onClick={toggleNotifications}
+                variant="outline"
+                className="rounded-full border-2 font-bold"
+              >
+                {notificationsEnabled ? <Bell className="w-5 h-5 mr-2" /> : <BellOff className="w-5 h-5 mr-2" />}
+                {notificationsEnabled ? 'Notifications On' : 'Enable Notifications'}
+              </Button>
+            </div>
+          </div>
         </motion.div>
 
         {/* Stats Grid */}
@@ -230,7 +318,64 @@ export default function Dashboard() {
           className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100"
           data-testid="todays-activities-section"
         >
-          <h2 className="text-2xl font-bold font-outfit text-slate-900 mb-6">Today's Activities</h2>
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6 gap-4">
+            <h2 className="text-2xl font-bold font-outfit text-slate-900">
+              {isToday ? "Today's Activities" : `Activities for ${format(selectedDate, 'MMM dd, yyyy')}`}
+            </h2>
+            
+            <div className="flex items-center gap-2">
+              <Button
+                onClick={goToPreviousDay}
+                variant="outline"
+                size="icon"
+                className="rounded-full"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </Button>
+              
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="rounded-full font-semibold"
+                    data-testid="calendar-picker"
+                  >
+                    <CalendarIcon className="w-5 h-5 mr-2" />
+                    {isToday ? 'Today' : format(selectedDate, 'MMM dd')}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="end">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={(date) => date && setSelectedDate(date)}
+                    disabled={(date) => date > new Date()}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+
+              <Button
+                onClick={goToNextDay}
+                variant="outline"
+                size="icon"
+                className="rounded-full"
+                disabled={isToday}
+              >
+                <ChevronRight className="w-5 h-5" />
+              </Button>
+
+              {!isToday && (
+                <Button
+                  onClick={goToToday}
+                  variant="outline"
+                  className="rounded-full font-semibold ml-2"
+                >
+                  Go to Today
+                </Button>
+              )}
+            </div>
+          </div>
           
           {activities.length === 0 ? (
             <div className="text-center py-12">
