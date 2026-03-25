@@ -102,25 +102,34 @@ export default function AnalyticsPage() {
       });
       setActivityBreakdown(breakdown);
 
-      // Best performing days
+      // Best performing days - calculate average completion rate per day of week
       const dayStats = {};
       logsResults.forEach((res, index) => {
         const date = dates[index];
         const dayName = new Date(date).toLocaleDateString('en-US', { weekday: 'long' });
+        const completedCount = res.data.filter(log => log.completed).length;
+        const totalActivities = activitiesData.length;
+        const dayPercentage = totalActivities > 0 ? (completedCount / totalActivities * 100) : 0;
+        
         if (!dayStats[dayName]) {
-          dayStats[dayName] = { completed: 0, total: 0 };
+          dayStats[dayName] = { percentages: [], totalCompleted: 0, days: 0 };
         }
-        dayStats[dayName].completed += res.data.filter(log => log.completed).length;
-        dayStats[dayName].total += activitiesData.length;
+        dayStats[dayName].percentages.push(dayPercentage);
+        dayStats[dayName].totalCompleted += completedCount;
+        dayStats[dayName].days += 1;
       });
 
       const bestDaysData = Object.entries(dayStats)
-        .map(([day, stats]) => ({
-          day,
-          percentage: stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0,
-          completed: stats.completed,
-          total: stats.total
-        }))
+        .map(([day, stats]) => {
+          const avgPercentage = stats.percentages.reduce((sum, p) => sum + p, 0) / stats.percentages.length;
+          return {
+            day,
+            percentage: Math.round(avgPercentage),
+            completed: Math.round(stats.totalCompleted / stats.days),
+            total: activitiesData.length,
+            occurrences: stats.days
+          };
+        })
         .sort((a, b) => b.percentage - a.percentage);
       setBestDays(bestDaysData);
 
@@ -388,11 +397,14 @@ export default function AnalyticsPage() {
                           >
                             {index + 1}
                           </div>
-                          <span className="font-semibold text-slate-900">{day.day}</span>
+                          <div>
+                            <span className="font-semibold text-slate-900 block">{day.day}</span>
+                            <span className="text-xs text-slate-500">{day.occurrences} occurrences</span>
+                          </div>
                         </div>
                         <div className="text-right">
                           <div className="font-bold text-indigo-600">{day.percentage}%</div>
-                          <div className="text-xs text-slate-500">{day.completed}/{day.total}</div>
+                          <div className="text-xs text-slate-500">avg completion</div>
                         </div>
                       </div>
                     ))}

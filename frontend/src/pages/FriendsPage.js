@@ -162,7 +162,8 @@ export default function FriendsPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05 }}
-                className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 hover:shadow-lg transition-all duration-300 group"
+                onClick={() => navigate(`/friends/${friend.user_id}/analytics`)}
+                className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 hover:shadow-lg hover:border-indigo-200 transition-all duration-300 group cursor-pointer"
                 data-testid={`friend-card-${friend.user_id}`}
               >
                 <div className="flex flex-col items-center text-center">
@@ -177,10 +178,11 @@ export default function FriendsPage() {
                     <Mail className="w-4 h-4" />
                     <span>{friend.email}</span>
                   </div>
-                  <div className="w-full pt-4 border-t border-slate-100">
+                  <div className="w-full pt-4 border-t border-slate-100 space-y-2">
                     <span className="inline-flex items-center px-4 py-2 rounded-full bg-green-100 text-green-700 text-sm font-semibold">
                       ✓ Connected
                     </span>
+                    <p className="text-xs text-slate-500">Click to view analytics</p>
                   </div>
                 </div>
               </motion.div>

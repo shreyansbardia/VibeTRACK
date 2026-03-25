@@ -7,6 +7,7 @@ import Dashboard from "@/pages/Dashboard";
 import ActivitiesPage from "@/pages/ActivitiesPage";
 import ChallengesPage from "@/pages/ChallengesPage";
 import FriendsPage from "@/pages/FriendsPage";
+import FriendAnalyticsPage from "@/pages/FriendAnalyticsPage";
 import AnalyticsPage from "@/pages/AnalyticsPage";
 import InstallPrompt from "@/components/InstallPrompt";
 import { useState, useEffect } from "react";
@@ -28,6 +29,7 @@ function AppRouter() {
       <Route path="/activities" element={<ActivitiesPage />} />
       <Route path="/challenges" element={<ChallengesPage />} />
       <Route path="/friends" element={<FriendsPage />} />
+      <Route path="/friends/:friendId/analytics" element={<FriendAnalyticsPage />} />
       <Route path="/analytics" element={<AnalyticsPage />} />
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
     </Routes>

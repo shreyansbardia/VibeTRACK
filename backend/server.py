@@ -356,6 +356,96 @@ async def get_stats_overview(request: Request, session_token: Optional[str] = Co
         "current_streak": streak
     }
 
+@api_router.get("/stats/friend/{friend_user_id}")
+async def get_friend_stats(friend_user_id: str, request: Request, session_token: Optional[str] = Cookie(None)):
+    user = await get_current_user(request, session_token)
+    
+    # Check if they are friends
+    friendship = await db.friends.find_one({
+        "user_id": user.user_id,
+        "friend_user_id": friend_user_id,
+        "status": "accepted"
+    })
+    
+    if not friendship:
+        raise HTTPException(status_code=403, detail="Not friends with this user")
+    
+    # Get friend's info
+    friend = await db.users.find_one({"user_id": friend_user_id}, {"_id": 0})
+    if not friend:
+        raise HTTPException(status_code=404, detail="Friend not found")
+    
+    # Get friend's activities and logs (last 30 days)
+    friend_activities = await db.activities.find({"user_id": friend_user_id}, {"_id": 0}).to_list(1000)
+    
+    dates = []
+    for i in range(29, -1, -1):
+        date = datetime.now(timezone.utc) - timedelta(days=i)
+        dates.append(date.strftime("%Y-%m-%d"))
+    
+    logs = await db.daily_logs.find({
+        "user_id": friend_user_id,
+        "date": {"$in": dates}
+    }, {"_id": 0}).to_list(10000)
+    
+    # Calculate stats
+    total_activities = len(friend_activities)
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    today_logs = [log for log in logs if log["date"] == today]
+    completed_today = sum(1 for log in today_logs if log["completed"])
+    completion_rate = (completed_today / total_activities * 100) if total_activities > 0 else 0
+    
+    # Calculate streak
+    streak = 0
+    for i in range(7):
+        date = (datetime.now(timezone.utc) - timedelta(days=i)).strftime("%Y-%m-%d")
+        date_logs = [log for log in logs if log["date"] == date]
+        completed = sum(1 for log in date_logs if log["completed"])
+        
+        if completed >= total_activities * 0.5:
+            streak += 1
+        else:
+            break
+    
+    # Weekly data
+    last_7_days = dates[-7:]
+    weekly_data = []
+    for date in last_7_days:
+        date_logs = [log for log in logs if log["date"] == date]
+        completed = sum(1 for log in date_logs if log["completed"])
+        weekly_data.append({
+            "date": datetime.fromisoformat(date).strftime("%a"),
+            "completed": completed,
+            "total": total_activities
+        })
+    
+    # Activity breakdown
+    activity_breakdown = []
+    for activity in friend_activities:
+        activity_logs = [log for log in logs if log["activity_id"] == activity["activity_id"] and log["completed"]]
+        activity_breakdown.append({
+            "name": activity["name"],
+            "count": len(activity_logs),
+            "color": activity["color"]
+        })
+    
+    return {
+        "user": {
+            "user_id": friend["user_id"],
+            "name": friend["name"],
+            "email": friend["email"],
+            "picture": friend.get("picture")
+        },
+        "stats": {
+            "total_activities": total_activities,
+            "completed_today": completed_today,
+            "completion_rate": round(completion_rate, 1),
+            "current_streak": streak
+        },
+        "weekly_data": weekly_data,
+        "activity_breakdown": activity_breakdown
+    }
+
 # Challenges Endpoints
 @api_router.get("/challenges")
 async def get_challenges(request: Request, session_token: Optional[str] = Cookie(None)):
